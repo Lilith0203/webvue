@@ -1737,7 +1737,6 @@ onUnmounted(() => {
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   margin: 2px 0;
 }
 

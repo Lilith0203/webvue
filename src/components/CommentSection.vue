@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { message } from '../utils/message'
 import { isValidComment } from '../utils/validation'
+import { maskPhoneUsername } from '../utils/privacy'
 import { jwtDecode } from 'jwt-decode'
 
 const authStore = useAuthStore()
@@ -76,7 +77,18 @@ const isAdminUser = computed(
   () => String(authStore.user?.role || '').toLowerCase() === 'admin'
 )
 
-/** 详情页：仅管理员可删任意条；普通用户只能删自己发表的（含 userId 与本人一致） */
+const displayCommentName = (comment) => {
+  const uid = authedUserId.value
+  const ownerId =
+    comment?.userId != null && comment.userId !== ''
+      ? parseInt(String(comment.userId), 10)
+      : null
+  if (uid != null && ownerId != null && !Number.isNaN(ownerId) && ownerId === uid) {
+    return maskPhoneUsername(defaultDisplayName.value || comment.name)
+  }
+  return maskPhoneUsername(comment.name)
+}
+
 const canDeleteComment = (comment) => {
   if (!comment || !authStore.isAuthenticated) return false
   if (isAdminUser.value) return true
@@ -265,7 +277,7 @@ onMounted(() => {
       <div v-for="comment in comments" :key="comment.id" class="comment-item">
         <div class="comment-header">
           <p class="comm-name">
-            From: <span>{{ comment.name }}</span>
+            From: <span>{{ displayCommentName(comment) }}</span>
             <span
               v-if="comment.hasUnreadReplies"
               class="comment-unread-dot"
@@ -333,7 +345,7 @@ onMounted(() => {
             <div v-for="reply in comment.replies" :key="reply.id" class="reply-item">
               <div class="reply-meta">
                 <p class="reply-line">
-                  <span class="reply-author">{{ reply.name }}</span>
+                  <span class="reply-author">{{ displayCommentName(reply) }}</span>
                   回复：
                 </p>
                 <span class="reply-time">{{ reply.createdAt }}</span>
@@ -348,7 +360,7 @@ onMounted(() => {
               
               <!-- 回复的回复表单 -->
               <div v-if="replyingTo === reply.id" class="nested-reply-form">
-                <h5>回复 {{ reply.name }}：</h5>
+                <h5>回复 {{ displayCommentName(reply) }}：</h5>
                 <form @submit.prevent="submitReply">
                   <label for="nested-reply-content" class="sr-only">回复内容</label>
                   <textarea v-model="replyForm.content" id="nested-reply-content" placeholder="添加回复..." rows="2" required></textarea>
