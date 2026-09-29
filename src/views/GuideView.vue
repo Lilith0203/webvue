@@ -14,6 +14,7 @@ const backendData = ref(null)
 const loading = ref(false)
 const error = ref(null)
 const searchQuery = ref('')
+const sortBy = ref('updatedAt') // updatedAt | createdAt
 const categories = ref([])
 const selectedCategory = ref('')
 
@@ -84,7 +85,8 @@ const fetchData = async () => {
         page,
         size,
         category,
-        search: searchQuery.value
+        search: searchQuery.value,
+        sort: sortBy.value
       }
     })
     backendData.value = response.data.data
@@ -97,6 +99,19 @@ const fetchData = async () => {
 
 const searchGuides = () => {
   fetchData()
+}
+
+const setSortBy = (sort) => {
+  if (sortBy.value === sort) return
+  sortBy.value = sort
+  router.push({
+    path: '/guide',
+    query: {
+      ...route.query,
+      sort: sort === 'updatedAt' ? undefined : sort,
+      page: 1
+    }
+  })
 }
 
 // 选择分类
@@ -140,6 +155,9 @@ const clearSearch = () => {
 }
 
 onMounted(() => {
+  if (route.query.sort === 'createdAt') {
+    sortBy.value = 'createdAt'
+  }
   fetchCategories()
   fetchData()
 })
@@ -147,7 +165,8 @@ onMounted(() => {
 // 监听路由变化
 watch(
   () => route.query,
-  () => {
+  (q) => {
+    sortBy.value = q.sort === 'createdAt' ? 'createdAt' : 'updatedAt'
     fetchData()
   },
   { deep: true }
@@ -188,6 +207,21 @@ watch(
           @keyup.enter="searchGuides" />
         <button @click="clearSearch" class="clear-button">x</button>
         <button @click="searchGuides" class="search-button"><i class="iconfont icon-sousuo"></i></button>
+        <div class="sort-options">
+          <span class="sort-label">排序：</span>
+          <button
+            type="button"
+            class="sort-btn"
+            :class="{ active: sortBy === 'updatedAt' }"
+            @click="setSortBy('updatedAt')"
+          >更新时间</button>
+          <button
+            type="button"
+            class="sort-btn"
+            :class="{ active: sortBy === 'createdAt' }"
+            @click="setSortBy('createdAt')"
+          >发布时间</button>
+        </div>
       </div>
 
       <div class="list-wrapper" v-if="backendData">
@@ -492,6 +526,8 @@ watch(
 .search-wrapper {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 0;
   margin-bottom: 15px;
 }
 
@@ -501,7 +537,7 @@ watch(
   border-radius: 4px;
 }
 
-.search-wrapper button {
+.search-wrapper > button {
   background: transparent;
   border: none;
   cursor: pointer;
@@ -520,6 +556,38 @@ watch(
 
 .icon-sousuo {
   font-size: 1.3rem;
+}
+
+.sort-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sort-label {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.sort-btn {
+  padding: 2px 8px 3px;
+  background-color: #f4f4f4;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: #333;
+}
+
+.sort-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.sort-btn.active {
+  background-color: var(--color-green);
+  color: white;
+  border-color: var(--color-green);
 }
 
 .loading, .error {
