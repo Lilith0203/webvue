@@ -448,6 +448,47 @@ onMounted(async () => {
   color: #797979;
 }
 
+:deep(.article-content table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 12px;
+  overflow-x: auto;
+  min-width: 600px;
+}
+
+:deep(.article-content table th) {
+  background-color: #f2f2f2;
+  border: 1px solid #ddd;
+  padding: 5px;
+  text-align: left;
+  font-weight: bold;
+  white-space: normal;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+:deep(.article-content table td) {
+  border: 1px solid #ddd;
+  padding: 5px;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+:deep(.article-content table tr:nth-child(even)) {
+  background-color: #f9f9f9;
+}
+
+:deep(.article-content table tr:hover) {
+  background-color: #f5f5f5;
+}
+
+:deep(.article-content) {
+  overflow-x: auto;
+}
+
 @media (min-width: 1024px) {
   .article-detail {
     margin: 50px auto 120px;

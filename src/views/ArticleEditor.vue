@@ -211,6 +211,30 @@ const togglePreview = () => {
   showPreview.value = !showPreview.value
 }
   
+// 插入表格
+const insertTable = () => {
+  const textarea = contentEditor.value
+  const start = textarea.selectionStart
+  const text = articleForm.value.content
+
+  const beforeText = text.substring(0, start)
+  const afterText = text.substring(start)
+  const scrollTop = textarea.scrollTop
+
+  const tableMarkdown = `| 列1 | 列2 | 列3 | 列4 | 列5 |
+|-----|-----|-----|-----|-----|
+| 内容1 | 内容2 | 内容3 | 内容4 | 内容5 |`
+
+  articleForm.value.content = beforeText + tableMarkdown + afterText
+
+  setTimeout(() => {
+    textarea.focus()
+    const newPosition = start + tableMarkdown.length
+    textarea.setSelectionRange(newPosition, newPosition)
+    textarea.scrollTop = scrollTop
+  })
+}
+
 // 插入Markdown语法
 const insertMarkdown = (prefix, suffix = '') => {
   const textarea = contentEditor.value
@@ -335,7 +359,7 @@ onUnmounted(() => {
           <button type="button" @click="insertMarkdown('- ')">列表</button>
           <button type="button" @click="insertMarkdown('[]() ')">链接</button>
           <button type="button" @click="insertMarkdown('```\n', '\n```')">代码块</button>
-
+          <button type="button" @click="insertTable()">表格</button>
           <button type="button" @click="triggerImageUpload">插入图片</button>
           <input 
             type="file"
@@ -596,6 +620,47 @@ textarea:focus {
   font-size: 0.85rem;
   text-align: left;
   color: #3E3E3E;
+}
+
+:deep(.article-content table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+  font-size: 12px;
+  overflow-x: auto;
+  min-width: 600px;
+}
+
+:deep(.article-content table th) {
+  background-color: #f2f2f2;
+  border: 1px solid #ddd;
+  padding: 5px;
+  text-align: left;
+  font-weight: bold;
+  white-space: normal;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+:deep(.article-content table td) {
+  border: 1px solid #ddd;
+  padding: 5px;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+:deep(.article-content table tr:nth-child(even)) {
+  background-color: #f9f9f9;
+}
+
+:deep(.article-content table tr:hover) {
+  background-color: #f5f5f5;
+}
+
+:deep(.article-content) {
+  overflow-x: auto;
 }
 
 .form-actions {
